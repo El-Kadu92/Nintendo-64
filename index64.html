@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loja N64 Retrô</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Arial Black',Arial,sans-serif;background:#0a0f1e;color:#fff;line-height:1.4;overflow-x:hidden;position:relative;}
+
+/* Fundo animado estilo arcade com imagens */
+body::before{
+  content:'';
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background:linear-gradient(45deg,#5b86ff,#f59e0b,#22c55e,#a855f7,#ef4444);
+  background-size:400% 400%;
+  animation:moveBG 15s linear infinite;
+  opacity:0.1;
+  z-index:-2;
+}
+@keyframes moveBG{
+  0%{background-position:0 0}
+  50%{background-position:400% 400%}
+  100%{background-position:0 0}
+}
+
+/* Camada de imagens N64 */
+#bgImages{
+  position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;
+  display:flex;flex-wrap:wrap;justify-content:space-around;align-items:center;
+  pointer-events:none;opacity:0.1;
+}
+#bgImages img{max-width:120px;margin:10px;animation:floatImages 6s ease-in-out infinite alternate;}
+@keyframes floatImages{0%{transform:translateY(0) rotate(0deg)}100%{transform:translateY(-15px) rotate(10deg)}}
+
+/* Header */
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;background:linear-gradient(90deg,#5b86ff,#7dd3fc);box-shadow:0 4px 12px rgba(0,0,0,.5);position:relative;z-index:10}
+header h1{font-size:28px;color:#06132f;text-shadow:2px 2px 4px rgba(0,0,0,.5)}
+.search-bar{display:flex;align-items:center;gap:6px}
+.search-bar input{padding:8px 12px;border-radius:12px;border:none;outline:none;font-weight:700;width:160px}
+.search-bar button{padding:8px 12px;border-radius:12px;border:none;font-weight:700;cursor:pointer;transition:0.2s}
+.search-bar button:hover{opacity:.85}
+#searchBtn{background:#22c55e;color:#06132f}
+#cartToggle{background:#f59e0b;color:#06132f}
+
+/* Banner animado com ícones */
+#banner{margin:16px auto;max-width:960px;padding:20px;border-radius:16px;text-align:center;
+background:linear-gradient(90deg,#f59e0b,#5b86ff,#22c55e,#a855f7);animation:neon 3s linear infinite;background-size:400% 100%;
+color:#06132f;font-size:22px;font-weight:900;text-shadow:0 0 8px #fff,0 0 16px #fff;position:relative;overflow:hidden;}
+#banner::before,#banner::after{
+  content:'🎮';position:absolute;font-size:28px;animation:floatBanner 4s infinite alternate;
+}
+#banner::before{left:10%;top:10%;}
+#banner::after{right:10%;bottom:10%;animation-delay:2s;}
+@keyframes neon{0%{background-position:0 0}50%{background-position:400% 0}100%{background-position:0 0}}
+@keyframes floatBanner{0%{transform:translateY(0px)}100%{transform:translateY(-10px)}}
+
+/* Main grid */
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;padding:20px;position:relative;z-index:5}
+
+/* Card do jogo */
+.card{background:linear-gradient(180deg,#10172a,#0f172a);border:2px solid #253052;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 12px rgba(0,0,0,.6);transition:0.3s;position:relative}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 18px rgba(0,0,0,.8)}
+.card img{width:100%;height:140px;object-fit:cover;border-bottom:2px solid #253052}
+.card-body{padding:12px;display:flex;flex-direction:column;gap:6px}
+.card h3{font-size:16px;color:#7dd3fc;text-shadow:1px 1px 2px #06132f}
+.card .category{font-size:12px;color:#97a1c5}
+.card .price{font-weight:800;font-size:14px;color:#22c55e}
+.card button{margin-top:6px;padding:8px 12px;border:none;border-radius:10px;background:#5b86ff;color:#06132f;font-weight:700;cursor:pointer;transition:0.2s}
+.card button:hover{background:#7dd3fc}
+
+/* Ícones animados nos cards */
+.card::before{
+  content:'🕹️';
+  position:absolute;
+  top:10px;
+  right:10px;
+  font-size:24px;
+  animation:floatCard 3s infinite alternate;
+}
+@keyframes floatCard{0%{transform:translateY(0px)}100%{transform:translateY(-8px)}}
+
+/* Carrinho */
+#cart{position:fixed;right:0;top:0;width:320px;height:100%;background:#10172a;border-left:2px solid #253052;padding:20px;transform:translateX(100%);transition:0.3s;overflow-y:auto;box-shadow:-4px 0 12px rgba(0,0,0,.7);z-index:1000}
+#cart.open{transform:translateX(0)}
+#cart h2{margin-bottom:16px;color:#f59e0b;text-shadow:1px 1px 2px #06132f}
+.cart-item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;background:linear-gradient(90deg,#10172a,#0f172a);border:1px solid #253052;padding:8px 10px;border-radius:12px;margin-bottom:10px}
+.cart-item span{display:flex;gap:4px}
+.cart-item button{background:#22c55e;color:#06132f;border:none;padding:2px 6px;border-radius:6px;cursor:pointer;transition:0.2s}
+.cart-item button:hover{opacity:.85}
+#cartTotal{font-weight:700;color:#22c55e;font-size:16px}
+#checkoutBtn{width:100%;padding:10px 0;background:#f59e0b;color:#06132f;font-weight:800;border:none;border-radius:12px;cursor:pointer;margin-top:10px;transition:0.2s}
+#checkoutBtn:hover{background:#fcd34d}
+
+@media(max-width:600px){main{grid-template-columns:1fr}#cart{width:100%}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Loja N64</h1>
+  <div class="search-bar">
+    <input id="searchInput" type="text" placeholder="Buscar...">
+    <button id="searchBtn">🔍</button>
+    <button id="cartToggle">🛒</button>
+  </div>
+</header>
+
+<div id="banner">🎮 Promoção N64: Super Mario 64 com 20% OFF! Aproveite já! 🎮</div>
+
+<div id="bgImages">
+  <img src="https://via.placeholder.com/120x120/ef4444/fff?text=SM64" alt="SM64">
+  <img src="https://via.placeholder.com/120x120/22c55e/fff?text=OOT" alt="OOT">
+  <img src="https://via.placeholder.com/120x120/f59e0b/fff?text=N64" alt="N64 Console">
+</div>
+
+<main id="gameGrid"></main>
+
+<div id="cart">
+  <h2>Seu Carrinho</h2>
+  <div id="cartItems"></div>
+  <p>Total: <span id="cartTotal">R$ 0,00</span></p>
+  <button id="checkoutBtn">Finalizar Compra</button>
+</div>
+
+<!-- Sons -->
+<audio id="soundAdd" src="https://www.soundjay.com/button/sounds/button-16.mp3"></audio>
+<audio id="soundCheckout" src="https://www.soundjay.com/button/sounds/button-10.mp3"></audio>
+
+<script>
+const games=[
+{id:'sm64',title:'Super Mario 64',category:'Plataforma',price:249.90,stock:8,img:'https://via.placeholder.com/300x140/ef4444/fff?text=SM64'},
+{id:'oot',title:'Zelda: Ocarina of Time',category:'Aventura',price:299.90,stock:6,img:'https://via.placeholder.com/300x140/22c55e/fff?text=OOT'},
+{id:'mm',title:'Zelda: Majora\'s Mask',category:'Aventura',price:289.90,stock:5,img:'https://via.placeholder.com/300x140/a855f7/fff?text=MM'},
+{id:'mk64',title:'Mario Kart 64',category:'Corrida',price:219.90,stock:10,img:'https://via.placeholder.com/300x140/f59e0b/fff?text=MK64'},
+{id:'sf64',title:'Star Fox 64',category:'Tiro',price:199.90,stock:7,img:'https://via.placeholder.com/300x140/3b82f6/fff?text=SF64'},
+{id:'bk',title:'Banjo-Kazooie',category:'Plataforma',price:239.90,stock:9,img:'https://via.placeholder.com/300x140/eab308/fff?text=BK'}
+];
+
+let cart=JSON.parse(localStorage.getItem('cart'))||[];
+
+function renderGames(filter=''){
+  const grid=document.getElementById('gameGrid'); grid.innerHTML='';
+  const filtered=games.filter(g=>g.title.toLowerCase().includes(filter.toLowerCase()));
+  filtered.forEach(g=>{
+    const card=document.createElement('div'); card.className='card';
+    card.innerHTML=`<img src="${g.img}" alt="${g.title}">
+    <div class="card-body">
+      <h3>${g.title}</h3>
+      <div class="category">${g.category}</div>
+      <div class="price">R$ ${g.price.toFixed(2)}</div>
+      <button onclick="addToCart('${g.id}')">Adicionar</button>
+    </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function addToCart(id){
+  const game=games.find(g=>g.id===id);
+  const item=cart.find(c=>c.id===id);
+  if(item){if(item.qty<game.stock)item.qty++;}
+  else cart.push({id:id,title:game.title,price:game.price,qty:1});
+  localStorage.setItem('cart',JSON.stringify(cart));
+  renderCart();
+  document.getElementById('soundAdd').play();
+}
+
+function removeFromCart(id){cart=cart.filter(c=>c.id!==id);localStorage.setItem('cart',JSON.stringify(cart));renderCart();}
+function changeQty(id,delta){const i=cart.find(c=>c.id===id);if(!i)return;i.qty+=delta;if(i.qty<1)i.qty=1;localStorage.setItem('cart',JSON.stringify(cart));renderCart();}
+function renderCart(){
+  const c=document.getElementById('cartItems'); c.innerHTML=''; let total=0;
+  cart.forEach(i=>{total+=i.price*i.qty; const div=document.createElement('div'); div.className='cart-item';
+    div.innerHTML=`${i.title} x${i.qty} - R$ ${(i.price*i.qty).toFixed(2)}<span>
+    <button onclick="changeQty('${i.id}',-1)">-</button>
+    <button onclick="changeQty('${i.id}',1)">+</button>
+    <button onclick="removeFromCart('${i.id}')">✕</button></span>`; c.appendChild(div);});
+  document.getElementById('cartTotal').textContent=`R$ ${total.toFixed(2)}`;
+}
+
+document.getElementById('cartToggle').addEventListener('click',()=>document.getElementById('cart').classList.toggle('open'));
+document.getElementById('searchBtn').addEventListener('click',()=>renderGames(document.getElementById('searchInput').value));
+document.getElementById('checkoutBtn').addEventListener('click',()=>{
+  if(cart.length===0){alert('Carrinho vazio');return;}
+  document.getElementById('soundCheckout').play();
+  alert('Compra finalizada! Total: R$ '+cart.reduce((a,b)=>a+b.price*b.qty,0).toFixed(2));
+  cart=[];localStorage.removeItem('cart');renderCart();
+});
+
+renderGames(); renderCart();
+</script>
+
+</body>
+</html>
